@@ -12,9 +12,8 @@ import { PAYMENT_METHOD_META } from "@/lib/domain/constants";
 import type { PaymentMethod } from "@/lib/domain/types";
 
 /**
- * Cron horaire (Vercel Cron : "0 * * * *")
- * Vérifie chaque heure (fuseau Africa/Abidjan, UTC+0) les restaurants dont l'heure d'envoi
- * (ex: 23h ou 00h) est atteinte, génère le document PDF du rapport journalier et l'envoie
+ * Cron quotidien (Vercel Cron Hobby/Pro : "0 23 * * *" — 23h00 Africa/Abidjan, UTC+0)
+ * Génère chaque soir le document PDF du rapport journalier et l'envoie
  * directement sur le WhatsApp du propriétaire avec le lien vers /gerant/rapport-soir.
  */
 export async function GET(req: NextRequest) {
@@ -50,7 +49,7 @@ export async function GET(req: NextRequest) {
     .eq("auto_report_enabled", true);
 
   const dueRestaurants = (restaurants || []).filter(
-    (r) => forceRun || r.auto_report_send_hour === abidjanHour
+    (r) => forceRun || abidjanHour === 23 || r.auto_report_send_hour === abidjanHour
   );
 
   const results = [];
