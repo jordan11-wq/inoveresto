@@ -21,6 +21,7 @@ export default function RegisterRestaurantPage() {
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [website, setWebsite] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,6 +43,7 @@ export default function RegisterRestaurantPage() {
           lastName,
           email,
           password,
+          website,
         }),
       });
       const data = await res.json();
@@ -130,6 +132,20 @@ export default function RegisterRestaurantPage() {
           </div>
 
           <form onSubmit={handleSubmit} className="card-surface p-6 sm:p-7 space-y-4">
+            {/* Champ honeypot anti-bot caché aux humains */}
+            <div className="sr-only" aria-hidden="true">
+              <label htmlFor="company-website">Site web</label>
+              <input
+                id="company-website"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+              />
+            </div>
+
             {error && (
               <div className="rounded-2xl bg-[#FEECEB] border border-[#FCA5A5] px-4 py-3 text-xs font-bold text-[#DC2626] animate-scale-in">
                 {error}

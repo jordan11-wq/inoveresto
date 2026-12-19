@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   const type = searchParams.get("type") as EmailOtpType | null;
   const rawNext = searchParams.get("next");
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   if (!supabase || !token_hash || !type) {
     const errUrl = new URL("/login?error=lien_invalide", request.url);
     return NextResponse.redirect(errUrl);

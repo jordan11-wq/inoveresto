@@ -6,10 +6,10 @@ import { getSupabaseEnv, isSupabaseConfigured } from "./config";
  * Client Supabase côté serveur (Server Components, Server Actions, Route Handlers)
  * utilisant l'API cookies getAll/setAll recommandée par @supabase/ssr.
  */
-export function createSupabaseServerClient() {
+export async function createSupabaseServerClient() {
   if (!isSupabaseConfigured()) return null;
   const { url, anonKey } = getSupabaseEnv();
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
 
   return createServerClient(url, anonKey, {
     cookies: {

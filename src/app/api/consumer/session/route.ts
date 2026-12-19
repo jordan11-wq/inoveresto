@@ -62,9 +62,12 @@ export async function GET(req: NextRequest) {
     );
   }
 
+  // Sélection strictement publique : n'expose jamais auto_report_whatsapp_phone ni la facturation
   const { data: restoRow } = await admin
     .from("restaurants")
-    .select("*")
+    .select(
+      "id, slug, name, tagline, logo_url, address, phone, payment_mode, is_active"
+    )
     .eq("id", tableRow.restaurant_id)
     .eq("is_active", true)
     .single();
@@ -164,9 +167,24 @@ export async function GET(req: NextRequest) {
 
   const table = mapTable(tableRow);
 
+  const publicRestaurant = {
+    ...mapRestaurant(restoRow),
+    // Masque les champs internes non nécessaires côté client QR
+    subscriptionPlan: "pro" as const,
+    subscriptionStatus: "active" as const,
+    subscriptionPriceFcfa: 0,
+    subscriptionEndsAt: "",
+    autoReportEnabled: false,
+    autoReportWhatsappPhone: "",
+    autoReportSendHour: 23,
+    autoReportWindowStart: "06:00",
+    autoReportWindowEnd: "23:00",
+    lastAutoReportSentAt: undefined,
+  };
+
   return NextResponse.json(
     {
-      restaurant: mapRestaurant(restoRow),
+      restaurant: publicRestaurant,
       table,
       categories: (catRows || []).map(mapCategory),
       modifierGroups: mapModifierGroups(groupRows || [], optRows || []),

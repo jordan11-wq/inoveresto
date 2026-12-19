@@ -21,7 +21,7 @@ export interface AuthenticatedStaffRecord {
  * en complément du middleware. Valide le JWT via getClaims() puis vérifie staff_members actif.
  */
 export async function getServerAuthContext() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   if (!supabase) {
     return { configured: false as const, supabase: null, userId: null, email: null, staff: null };
   }

@@ -5,9 +5,9 @@ import { checkRateLimit } from "@/lib/security/rate-limit";
 import { computeChangeDue } from "@/lib/domain/pricing";
 
 const paymentSchema = z.object({
-  sessionToken: z.string().min(8),
+  sessionToken: z.string().min(8).max(128),
   method: z.enum(["wave", "orange_money", "mtn_momo", "moov_money", "cash"]),
-  amountTenderedFcfa: z.number().int().positive().optional(),
+  amountTenderedFcfa: z.number().int().positive().max(10_000_000).optional(),
 });
 
 export async function POST(req: NextRequest) {

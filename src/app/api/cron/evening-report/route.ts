@@ -19,7 +19,8 @@ import type { PaymentMethod } from "@/lib/domain/types";
 export async function GET(req: NextRequest) {
   const cronSecret = process.env.CRON_SECRET;
   const authHeader = req.headers.get("authorization");
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  // Fail-closed : refuse toute requête si CRON_SECRET n'est pas défini ou ne correspond pas
+  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
   }
 

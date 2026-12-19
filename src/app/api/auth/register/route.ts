@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 
 const registerSchema = z.object({
   restaurantName: z.string().min(2).max(100),
@@ -11,6 +12,8 @@ const registerSchema = z.object({
   lastName: z.string().min(1).max(60),
   email: z.string().email(),
   password: z.string().min(8).max(72),
+  // Champ honeypot anti-bot (doit rester vide)
+  website: z.string().max(200).optional(),
 });
 
 function slugify(input: string): string {
@@ -28,11 +31,32 @@ function slugify(input: string): string {
 }
 
 export async function POST(req: NextRequest) {
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  const rl = checkRateLimit(`register:${ip}`, 5, 15 * 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      {
+        error:
+          "Trop de tentatives d'inscription. Veuillez patienter quelques minutes.",
+      },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+    );
+  }
+
   const body = await req.json().catch(() => null);
   const parsed = registerSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Veuillez vérifier les informations saisies." },
+      { status: 400 }
+    );
+  }
+
+  // Rejet silencieux des soumissions automatisées ayant rempli le champ honeypot
+  if (parsed.data.website && parsed.data.website.trim().length > 0) {
+    return NextResponse.json(
+      { error: "Soumission refusée." },
       { status: 400 }
     );
   }

@@ -201,3 +201,25 @@ test("Supabase SSR Auth & Protected Routes : getAll/setAll, getClaims, app_metad
   assert.match(readFile("src/app/(auth)/forgot-password/page.tsx"), /resetPasswordForEmail/);
   assert.match(readFile("src/app/(auth)/reset-password/page.tsx"), /updateUser/);
 });
+
+test("Audit Sécurité SaaS (0011) : anti-escalade RLS, Storage cloisonné, honeypot register, CSP & cron fail-closed", () => {
+  const m11 = readFile("supabase/migrations/0011_security_audit_hardening.sql");
+  assert.match(m11, /fn_guard_restaurant_sensitive_fields/);
+  assert.match(m11, /fn_guard_staff_role_escalation/);
+  assert.match(m11, /storage\.foldername\(name\)\)\[1\] = public\.get_my_restaurant_id\(\)::text/);
+  assert.match(m11, /ON public\.customer_reviews FOR SELECT TO authenticated/);
+
+  const registerApi = readFile("src/app/api/auth/register/route.ts");
+  assert.match(registerApi, /checkRateLimit\(`register:/);
+  assert.match(registerApi, /website:/);
+
+  const sessionApi = readFile("src/app/api/consumer/session/route.ts");
+  assert.doesNotMatch(sessionApi, /\.from\("restaurants"\)\s*\.select\("\*"\)/);
+
+  const cronApi = readFile("src/app/api/cron/evening-report/route.ts");
+  assert.match(cronApi, /if \(!cronSecret \|\| authHeader !==/);
+
+  const nextCfg = readFile("next.config.mjs");
+  assert.match(nextCfg, /Content-Security-Policy/);
+  assert.match(nextCfg, /Strict-Transport-Security/);
+});

@@ -37,7 +37,7 @@ export function printQrTableStands(params: {
       <div class="stand-body">
         <div class="table-pill">${escapeHtml(s.label)} · ${escapeHtml(s.zone)}</div>
         <div class="qr-frame">
-          <img src="${s.qrDataUrl}" alt="QR ${escapeHtml(s.label)}" />
+          <img src="${s.qrDataUrl.startsWith("data:image/") ? escapeHtml(s.qrDataUrl) : ""}" alt="QR ${escapeHtml(s.label)}" />
         </div>
         <div class="cta-title">Scannez pour commander &amp; payer</div>
         <div class="cta-sub">Menu photo · Sans application à installer</div>
