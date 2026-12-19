@@ -1,0 +1,9 @@
+{
+  "name": "Inov Resto",
+  "short_name": "Inov Resto",
+  "description": "Commande par QR code et gestion temps réel pour restaurants et maquis en Côte d'Ivoire",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F6F5",
+  "theme_color": "#154D3E"
+}
