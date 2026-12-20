@@ -60,7 +60,10 @@ export default function RegisterRestaurantPage() {
         );
         const supabase = createSupabaseBrowserClient();
         if (supabase) {
-          await supabase.auth.signInWithPassword({ email, password });
+          await supabase.auth.signInWithPassword({
+            email: email.trim().toLowerCase(),
+            password,
+          });
         }
       } catch {
         // Mode démo ou connexion manuelle ensuite
